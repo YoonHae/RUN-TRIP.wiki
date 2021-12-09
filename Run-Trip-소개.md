@@ -20,6 +20,7 @@
 - AWS S3
 
 ### Frontend
+- AWS CloudFront + S3 이용 예정
 - _(clonecoding 소스로 프로젝트에 맞게 변경 작업)_
 - React
 
