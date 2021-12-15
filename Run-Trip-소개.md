@@ -1,5 +1,5 @@
 ## url
-- 배포 후 기입 예정(현재 개발중)
+- https://d89z6cakco9xl.cloudfront.net/
 
 ***
 
