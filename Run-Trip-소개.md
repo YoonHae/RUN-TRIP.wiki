@@ -18,10 +18,10 @@
 - AWS RDS - MySQL
 - AWS Elasticache - REDIS
 - AWS S3
+- AWS API Gateway
 
 ### Frontend
-- AWS CloudFront + S3 이용 예정
-- _(clonecoding 소스로 프로젝트에 맞게 변경 작업)_
+- AWS CloudFront + S3
 - React
 
 ### 해당 Backend 기술을 선택한 이유는?
