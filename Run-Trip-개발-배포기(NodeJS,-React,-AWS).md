@@ -1,13 +1,14 @@
-## intro
+# intro
 
 2021년도 하반기엔 Back-end 개발자로서 부끄러운 구멍을 메우는데 집중했다.   
 그리고 그간 메운 내용을 적용하여 개인 프로젝트를 개발하기로 하고 11월부터 개발 작업에 몰두했다.
-
+   
+   
 ***
 
-## Development 
+# Development
 
-### Backend & infra(AWS)
+## Backend & infra(AWS)
 
 javascript, Node.js를 공부한지 오래되진 않았지만 Backend 개발자로 3년 간 현업에서 일했던 짬이 있어서, 코딩 자체에 큰 어려움이 없었다. 
 C#, python 에선 자주 다루지 않는 callback 과 비동기가 낯설긴 했지만 할만했다.
@@ -19,17 +20,68 @@ C#, python 에선 자주 다루지 않는 callback 과 비동기가 낯설긴 �
 AWS 에서 제품을 구성하는데 관건은 늘 권한 관련 문제였다.
 EC2, RDS, ElastiCache(REDIS) 각각 하나 제대로 구성하는데 몇 시간씩 걸렸다.
 ElastiCache 같은 경우는 동일 AZ 안에서만 접근 가능하기 때문에 local 에 별도로 REDIS를 설치하여 개발시 사용했다.
+        
+       
+## Frontend(UI)
 
-### Frontend(UI)
-
-처음에는 이번에 HTML/CSS/javascript 를 공부했으니 그 세 가지로 UI를 개발하려 했으나
-개발 구상 단계에서 굉장히 무례한 도전을 하려했다는 사실을 깨달았다.
-login 후 다른 페이지들을 접근할 때의 동작이 매끄럽기 위해선 로그인 정보를 front 에서 가지고 있고, 그걸 기반으로 동작해야 하는데, 
+처음에는 이번에 HTML/CSS/javascript 를 공부했으니 그 세 가지로 UI를 개발하려 했으나     
+개발 구상 단계에서 굉장히 무례한 도전을 하려했다는 사실을 깨달았다.     
+login 후 다른 페이지들을 접근할 때의 동작이 매끄럽기 위해선 로그인 정보를 front 에서 가지고 있고, 그걸 기반으로 동작해야 하는데,     
 내 손으로 하나하나 하기엔 쉽지 않음을 직감했다.
 
-난 Backend 개발자고 Web개발자로서 Front 영역을 전혀 모른다는 것이 부끄러운 일이라는 생각에
-Frontend 공부를 했으니 포기할 부분은 포기하고, 기본적인 frame 이 구성되어있는 React 소스코드를 바꿔서 사용하기로 한다.
+난 Backend 개발자고 Web개발자로서 Front 영역을 전혀 모른다는 것이 부끄러운 일이라는 생각에 Frontend 공부를 했으니        
+포기할 부분은 포기하고, 기본적인 frame 이 구성되어있는 React 소스 코드를 바꿔서 사용하기로 한다.
+
+개발을 할 때 깊게 공부해서 하는 스타일이라 Frontend부분 수정 및 개발하는 부분이 쉽지 않았지만 그만큼 느낀 것도 보람도 컸다.
 
 
+***
 
-생각했던
+# distribution
+
+## 1. backend 배포
+git 에 올린 최종 버전 소스코드를 EC2 에서 내려받아 실행을 시켰는데...   
+   
+![redis_error](https://user-images.githubusercontent.com/20063487/146309165-d1f3e5aa-3647-48aa-9fbc-ba54c65cf7cd.png)   
+분명 ElastiCache-Redis 와 연결했으나 127.0.0.1 에 연결할 수 없다는 오류가 발생했다.   
+
+여기서 내가 확인해본 사항은 아래와 같다.
+- EC2와 ElastiCache-Redis 가 연결 가능한 상태인가? -> redis-cli 를 통해 확인
+- connection 시 개발용 ip 로 연결을 시도했는가? -> console.log 를 통해 확인   
+   
+열심히 구글링하다가 npm redis 에서 connect 관련 코드를 확인해봤다. 
+
+    createClient({
+        url: 'redis://alice:foobared@awesome.redis.server:6380'
+    });
+    
+내가 작성했던 코드는 아래와 같았다. 
+    
+    createClient('xxx.xxx.xxx.xxx');
+    
+구글링 했을 때 대부분 저런 식으로 코드를 사용한 것을 보면 REDIS 가 버전업 하면서 관련 코드가 바뀐 게 아닌가 싶다.   
+위의 부분을 수정한 후 정상적으로 API 소스를 구동시킬 수 있었다.   
+   
+## 2. Frontend 배포
+일단 S3 에 build 한 파일들을 올리고 CloudFront 에 배포하는 부분까지는 문제 없이 진행했다.   
+문제는 올린 파일들이 정상적으로 동작하지 않으면서 시작됐다. 
+
+### 1) Proxy
+React 개발 시 편의성을 위해 ProxyMiddleware 를 사용했고, 이것이 build 후에도 잘 동작할 거라고 생각했다.   
+그러나 build 후 메인 페이지에서 API 호출하는 부분에 아래와 같은 문구가 노출됐다.   
+   
+    You need to enable JavaScript to run this app.
+   
+구글링을 하면서 시도했던 것들은 아래와 같다. 
+- 크롬 브라우저의 설정에서 javascript 를 사용하도록 한다.
+- package.json 에서 proxy 와 homepage 를 설정한다.   
+   
+그러다 마지막으로 본 글은 꽤 충격적이었다. 
+
+    Proxies are for development purposes only, and they are handled by webpack-dev-server. 
+    On production you need to make the calls to the actual host.
+    (이하생략)   
+   
+front-end 를 대충 공부하고 개발한 대가라고 생각하고 해결 방안을 모색했다.
+   
+1. CloudFront 에 API 서버를 연결해서 문제를 한방에 해결할 수 있지 않을까?
