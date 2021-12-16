@@ -11,16 +11,16 @@
 ## Backend & infra(AWS)
 
 javascript, Node.js를 공부한지 오래되진 않았지만   
-Backend 개발자로 3년 간 현업에서 일했던 짬이 있어서, 코딩 자체에 큰 어려움이 없었다. 
-C#, python 에선 자주 다루지 않는 callback 과 비동기가 낯설긴 했지만 할만했다.
-
-문제는 infra 구성이었다.
+Backend 개발자로 3년 간 현업에서 일했던 짬이 있어서, 코딩 자체에 큰 어려움이 없었다.   
+C#, python 에선 자주 다루지 않는 callback 과 비동기가 낯설긴 했지만 할만했다.   
+   
+문제는 infra 구성이었다.   
 10년간 각종 복잡한 business logic 을 개발하면서 난이도 높은 개발 건도 척척 해냈지만  
-도무지 남이 만들어 놓은 것은 잘 사용하지 못한다.
-
-AWS 에서 제품을 구성하는데 관건은 늘 권한 관련 문제였다.
-EC2, RDS, ElastiCache(REDIS) 각각 하나 제대로 구성하는데 몇 시간씩 걸렸다.
-ElastiCache 같은 경우는 동일 AZ 안에서만 접근 가능하기 때문에 local 에 별도로 REDIS를 설치하여 개발시 사용했다.
+도무지 남이 만들어 놓은 것은 잘 사용하지 못한다.   
+   
+AWS 에서 제품을 구성하는데 관건은 늘 권한 관련 문제였다.   
+EC2, RDS, ElastiCache(REDIS) 각각 하나 제대로 구성하는데 몇 시간씩 걸렸다.   
+ElastiCache 같은 경우는 동일 AZ 안에서만 접근 가능하기 때문에 local 에 별도로 REDIS를 설치하여 개발시 사용했다.   
         
        
 ## Frontend(UI)
