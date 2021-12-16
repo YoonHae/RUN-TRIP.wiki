@@ -1,7 +1,7 @@
 # ![chrome - 복사본](https://user-images.githubusercontent.com/20063487/146321570-05e7a004-9ba3-4e86-bbcf-d1cef8e8f7f0.png) RUN-TRIP
-## url
-- https://d89z6cakco9xl.cloudfront.net/
 
+- [홈페이지 바로가기](https://d89z6cakco9xl.cloudfront.net/)
+ 
 ***
 
 ## 어떤 프로젝트인가?
