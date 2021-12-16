@@ -92,4 +92,20 @@ https://www.rehanvdm.com/blog/cloudfront-reverse-proxy-api-gateway-to-prevent-co
 origin 에 API 서버를 등록하고, behavior 에 /api 이하가 접근하면 API 서버로 라우팅하도록 설정했다.   
 결과는 대 성공이었다.(그러나 api 호출만 되고 다른 문제가 있어서 이 방법으로 끝까지 이용하진 못했다. 3) 을 읽어보시길...)
 
+### 2) react-router-dom
 
+메인 페이지에서 다른 페이지로 이동한 순간 403 오류가 발생했다.   
+사실 이 부분은 배포를 진행하면서 스스로 의아했던 부분이기도 했다.   
+내가 구성한 부분은 S3에 올린 파일들을 CloudFront 가 엣지 로케이션에 캐싱한 후 요청이 오면 전달해주는 방식이다.   
+   
+그런데 https://my-page.cloudfront.net/login 으로 접속하려면 S3 루트에 login.html 파일이 있어야 하지만   
+나는 해당 파일을 만든 것이 아니라 app.js 에 route 만 추가했기 때문이다.   
+   
+![router](https://user-images.githubusercontent.com/20063487/146313518-3e783060-a2c6-4eb7-bf2b-9bad8672daf9.png)   
+   
+구글링을 통하여 위처럼 403, 404 오류가 발생했을 때 index.html 을 로딩하도록 설정하면서 이 문제는 해결됐다.   
+   
+### 3) Header 유실   
+   
+login 페이지로 진입하여 login까지 성공했다.   
+모든 문제가 해결된 줄 알고 기뻐했으나 문제는 login 이 유지되지 않았다.   
