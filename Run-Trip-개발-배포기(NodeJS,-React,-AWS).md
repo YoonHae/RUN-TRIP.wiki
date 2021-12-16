@@ -25,15 +25,18 @@ ElastiCache 같은 경우는 동일 AZ 안에서만 접근 가능하기 때문�
        
 ## Frontend(UI)
 
-처음에는 이번에 HTML/CSS/javascript 를 공부했으니 그 세 가지로 UI를 개발하려 했으나     
-개발 구상 단계에서 굉장히 무례한 도전을 하려했다는 사실을 깨달았다.     
-login 후 다른 페이지들을 접근할 때의 동작이 매끄럽기 위해선 로그인 정보를 front 에서 가지고 있고, 그걸 기반으로 동작해야 하는데,     
-내 손으로 하나하나 하기엔 쉽지 않음을 직감했다.
+처음에는 이번에 HTML/CSS/javascript 를 공부했으니 그 세 가지로 UI를 개발하려 했으나   
+개발 구상 단계에서 굉장히 무례한 도전을 하려했다는 사실을 깨달았다.   
+login 후 다른 페이지들을 접근할 때의 동작이 매끄럽기 위해선   
+로그인 정보를 front 에서 가지고 있고, 그걸 기반으로 동작해야 하는데,   
+내 손으로 하나하나 하기엔 쉽지 않음을 직감했다.   
+   
+난 Backend 개발자고 Web개발자로서 Front 영역을 전혀 모른다는 것이   
+부끄러운 일이라는 생각에 Frontend 공부를 했으니 포기할 부분은 포기하고,   
+기본적인 frame 이 구성되어있는 React 소스 코드를 바꿔서 사용하기로 한다.   
 
-난 Backend 개발자고 Web개발자로서 Front 영역을 전혀 모른다는 것이 부끄러운 일이라는 생각에 Frontend 공부를 했으니        
-포기할 부분은 포기하고, 기본적인 frame 이 구성되어있는 React 소스 코드를 바꿔서 사용하기로 한다.
-
-개발을 할 때 깊게 공부해서 하는 스타일이라 Frontend부분 수정 및 개발하는 부분이 쉽지 않았지만 그만큼 느낀 것도 보람도 컸다.
+개발을 할 때 깊게 공부해서 하는 스타일이라 Frontend부분 수정 및 개발하는 부분이   
+쉽지 않았지만 그만큼 느낀 것도 보람도 컸다.
 
 
 ***
@@ -110,3 +113,55 @@ origin 에 API 서버를 등록하고, behavior 에 /api 이하가 접근하면 
    
 login 페이지로 진입하여 login까지 성공했다.   
 모든 문제가 해결된 줄 알고 기뻐했으나 문제는 login 이 유지되지 않았다.   
+확인해보니 session 유지를 위한 cookie 가 유실되고 있었다.   
+
+    X-Cache: Miss from cloudfront   
+   
+구글링을 하면서 여러가지 옵션과 정책을 적용했으나 정상적으로 동작하지 않았다.   
+X-Cache 만의 문제일 수도 있겠다 싶어서 Authorization Header를 사용하도록 로직을 수정했으나   
+Authorization Header 도 마찬가지로 유실됐다.   
+   
+결국 API 서버에 CORS 설정을 추가하고, Front-End 에서 API Gateway 로 api 호출을 하도록 수정했다.   
+   
+### 4) Axios.defaults 가 야기한 문제들 
+   
+사실 이 문제는 Authorization Header를 적용하는 부분에서 발생했다.   
+Login 성공시 모든 Header 에 Authorization 을 추가하기 위해 아래와 같은 코드를 추가했다.   
+   
+<pre><code>Axios.defaults.headers.common['Authorization'] = "Bearer " + token;</code></pre>   
+   
+잠시 정상적으로 동작하는 것 같던 코드는 페이지를 reload 하거나 다른 url로 진입 시 reset 되어 버렸다.   
+그래서 이 부분 역시 app.js 에 default 코드를 추가하면서 해결했다.   
+   
+<pre><code>
+function App() {
+  Axios.defaults.baseURL = process.env.REACT_APP_API_URL;  // API Gateway에 할당된 URL
+  let token = window.localStorage.getItem('auth');         // local storage 에 저장된 토큰이 있으면
+  if(token) Axios.defaults.headers.common['Authorization'] = "Bearer " + token;  // default Header 에 추가
+
+  return (   ... 생략 ... ) 
+
+</code></pre>   
+   
+드디어 사이트가 정상적으로 구동되기 시작했다.   
+너무 기뻤고, 해방감도 엄청났으나 그것도 잠시... 기능 테스트중 이미지 업로드를 하는데 400 bad request error 가 발생했다.   
+   
+이미지 업로드시 파일을 서버에 거쳐서 upload 하는 것이 불필요했기 때문에 pre-signed URL 을 Back-end 에서 발급해주어 front 에서 직접 S3 로 업로드했다.   
+마지막에 작업한 Authorization Header를 추가한 부분이 pre-signed URL로 put 호출하는 부분에도 포함되면서 갑자기 오류가 발생한 것이다.   
+   
+<pre><code>
+const config = { header: { content-type: 'multipart/form-data' },
+                            transformRequest: [function (data, headers) {
+                                delete headers.common['Authorization'];
+                                return data;
+                            }] };
+response = await Axios.put(url, image, config);
+if(response.status === 200)
+{
+    console.log('upload s3')
+    ....
+} 
+</code></pre>
+
+     
+
