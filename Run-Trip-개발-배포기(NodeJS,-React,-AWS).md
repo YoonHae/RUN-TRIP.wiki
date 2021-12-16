@@ -51,13 +51,14 @@ git 에 올린 최종 버전 소스코드를 EC2 에서 내려받아 실행을 �
    
 열심히 구글링하다가 npm redis 에서 connect 관련 코드를 확인해봤다. 
 
-    createClient({
-        url: 'redis://alice:foobared@awesome.redis.server:6380'
-    });
+<pre><code>createClient({
+    url: 'redis://alice:foobared@awesome.redis.server:6380'
+});
+</code></pre>
     
 내가 작성했던 코드는 아래와 같았다. 
-    
-    createClient('xxx.xxx.xxx.xxx');
+
+<pre><code>createClient('xxx.xxx.xxx.xxx');</code></pre>
     
 구글링 했을 때 대부분 저런 식으로 코드를 사용한 것을 보면 REDIS 가 버전업 하면서 관련 코드가 바뀐 게 아닌가 싶다.   
 위의 부분을 수정한 후 정상적으로 API 소스를 구동시킬 수 있었다.   
@@ -83,5 +84,12 @@ React 개발 시 편의성을 위해 ProxyMiddleware 를 사용했고, 이것이
     (이하생략)   
    
 front-end 를 대충 공부하고 개발한 대가라고 생각하고 해결 방안을 모색했다.
+CloudFront 에 API 서버를 연결해서 문제를 한방에 해결할 수 있지 않을까? 라는 생각을 했고 그걸 기반으로 자료를 찾았다.
    
-1. CloudFront 에 API 서버를 연결해서 문제를 한방에 해결할 수 있지 않을까?
+https://www.rehanvdm.com/blog/cloudfront-reverse-proxy-api-gateway-to-prevent-cors   
+   
+위 사이트의 글을 참고하여 CloudFront 에 API 서버를 연결하여 작업을 진행했다.   
+origin 에 API 서버를 등록하고, behavior 에 /api 이하가 접근하면 API 서버로 라우팅하도록 설정했다.   
+결과는 대 성공이었다.(그러나 api 호출만 되고 다른 문제가 있어서 이 방법으로 끝까지 이용하진 못했다. 3) 을 읽어보시길...)
+
+
