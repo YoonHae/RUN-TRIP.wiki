@@ -16,6 +16,8 @@
 ***
 
 ## 어떤 기술을 사용했나?
+![run-trip-aws v1 Diagram](https://user-images.githubusercontent.com/20063487/146360603-adcd31e8-2164-4e9c-baa8-47df9d95feb9.jpg)
+
 ### Backend
 - AWS EC2 - Node.JS Express
 - AWS RDS - MySQL
@@ -25,8 +27,7 @@
 <br/> 
 
 ### Frontend
-- AWS CloudFront + S3
-- React
+- AWS CloudFront/S3 - React
 <br/> 
 
 ### 해당 Backend 기술을 선택한 이유는?
