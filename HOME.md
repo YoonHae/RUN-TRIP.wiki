@@ -16,7 +16,7 @@
 ***
 
 ## 어떤 기술을 사용했나?
-![run-trip-aws v1 Diagram](https://user-images.githubusercontent.com/20063487/146360603-adcd31e8-2164-4e9c-baa8-47df9d95feb9.jpg)
+![run-trip-aws v2 Diagram](https://user-images.githubusercontent.com/20063487/147039782-a13325c6-ce79-4c14-b26f-e293727aefda.jpg)
 
 ### Backend
 - AWS EC2 - Node.JS Express
